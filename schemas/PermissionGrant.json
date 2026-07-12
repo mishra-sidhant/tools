@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "TaskScope": {
+      "additionalProperties": false,
+      "properties": {
+        "read_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Read Paths",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "write_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Write Paths",
+          "type": "array"
+        }
+      },
+      "title": "TaskScope",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "allow_shell": {
+      "default": false,
+      "title": "Allow Shell",
+      "type": "boolean"
+    },
+    "allowed_commands": {
+      "default": [],
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Allowed Commands",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/TaskScope"
+    }
+  },
+  "required": [
+    "scope"
+  ],
+  "title": "PermissionGrant",
+  "type": "object"
+}

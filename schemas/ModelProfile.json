@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "ModelRole": {
+      "enum": [
+        "quality-worker",
+        "throughput-worker",
+        "patch-specialist",
+        "independent-reviewer",
+        "structured-worker",
+        "tiny-tool-router"
+      ],
+      "title": "ModelRole",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "backend": {
+      "title": "Backend",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "model_reference": {
+      "title": "Model Reference",
+      "type": "string"
+    },
+    "role": {
+      "$ref": "#/$defs/ModelRole"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "role",
+    "backend",
+    "model_reference"
+  ],
+  "title": "ModelProfile",
+  "type": "object"
+}

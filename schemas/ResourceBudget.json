@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_processes": {
+      "default": 1,
+      "exclusiveMinimum": 0,
+      "title": "Max Processes",
+      "type": "integer"
+    },
+    "output_bytes": {
+      "exclusiveMinimum": 0,
+      "title": "Output Bytes",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "wall_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Wall Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "wall_seconds",
+    "output_bytes"
+  ],
+  "title": "ResourceBudget",
+  "type": "object"
+}

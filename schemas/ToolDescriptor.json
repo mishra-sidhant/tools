@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "operation": {
+      "title": "Operation",
+      "type": "string"
+    },
+    "permission_profile": {
+      "title": "Permission Profile",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "side_effect": {
+      "enum": [
+        "read",
+        "process",
+        "write"
+      ],
+      "title": "Side Effect",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "operation",
+    "side_effect",
+    "permission_profile"
+  ],
+  "title": "ToolDescriptor",
+  "type": "object"
+}

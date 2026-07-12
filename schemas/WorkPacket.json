@@ -1,0 +1,304 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluator"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AcceptanceKind"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "AcceptanceKind": {
+      "enum": [
+        "deterministic",
+        "model_assisted",
+        "frontier_review_required"
+      ],
+      "title": "AcceptanceKind",
+      "type": "string"
+    },
+    "EscalationRule": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "pause",
+            "degrade",
+            "terminate"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "owner": {
+          "enum": [
+            "operator",
+            "frontier_orchestrator",
+            "security_reviewer",
+            "release_reviewer"
+          ],
+          "title": "Owner",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trigger",
+        "severity",
+        "owner",
+        "action"
+      ],
+      "title": "EscalationRule",
+      "type": "object"
+    },
+    "ExecutionPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "$ref": "#/$defs/ResourceBudget"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "network": {
+          "default": "best_effort_deny",
+          "enum": [
+            "deny",
+            "best_effort_deny"
+          ],
+          "title": "Network",
+          "type": "string"
+        },
+        "permission_grant": {
+          "$ref": "#/$defs/PermissionGrant"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "permission_grant",
+        "budget"
+      ],
+      "title": "ExecutionPolicy",
+      "type": "object"
+    },
+    "PermissionGrant": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_shell": {
+          "default": false,
+          "title": "Allow Shell",
+          "type": "boolean"
+        },
+        "allowed_commands": {
+          "default": [],
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Allowed Commands",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/TaskScope"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "PermissionGrant",
+      "type": "object"
+    },
+    "ResourceBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_processes": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Max Processes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "wall_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Wall Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wall_seconds",
+        "output_bytes"
+      ],
+      "title": "ResourceBudget",
+      "type": "object"
+    },
+    "TaskScope": {
+      "additionalProperties": false,
+      "properties": {
+        "read_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Read Paths",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "write_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Write Paths",
+          "type": "array"
+        }
+      },
+      "title": "TaskScope",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "acceptance_criteria": {
+      "items": {
+        "$ref": "#/$defs/AcceptanceCriterion"
+      },
+      "minItems": 1,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "escalation_rules": {
+      "items": {
+        "$ref": "#/$defs/EscalationRule"
+      },
+      "minItems": 1,
+      "title": "Escalation Rules",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "objective": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Objective",
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "#/$defs/ExecutionPolicy"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/TaskScope"
+    },
+    "workflow": {
+      "enum": [
+        "inspect",
+        "regression-first",
+        "bounded-patch",
+        "independent-review",
+        "docs-only",
+        "verification-only"
+      ],
+      "title": "Workflow",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "workflow",
+    "objective",
+    "scope",
+    "policy",
+    "acceptance_criteria",
+    "escalation_rules",
+    "idempotency_key"
+  ],
+  "title": "WorkPacket",
+  "type": "object"
+}

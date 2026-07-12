@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "id": "packet-inspect-template",
+  "workflow": "inspect",
+  "objective": "Replace this objective with the bounded inspection objective.",
+  "scope": {"read_paths": ["docs"], "write_paths": []},
+  "policy": {
+    "id": "inspect-only",
+    "permission_grant": {"scope": {"read_paths": ["docs"], "write_paths": []}, "allowed_commands": [], "allow_shell": false},
+    "budget": {"wall_seconds": 60, "output_bytes": 65536, "max_processes": 1},
+    "network": "best_effort_deny"
+  },
+  "acceptance_criteria": [{"id": "inspection-complete", "kind": "frontier_review_required"}],
+  "escalation_rules": [{"trigger": "scope ambiguity", "severity": "medium", "owner": "frontier_orchestrator", "action": "pause"}],
+  "idempotency_key": "replace-with-caller-stable-key"
+}

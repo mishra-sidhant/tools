@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "diff_artifact": {
+      "title": "Diff Artifact",
+      "type": "string"
+    },
+    "paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Paths",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "paths",
+    "diff_artifact"
+  ],
+  "title": "PatchEvidence",
+  "type": "object"
+}

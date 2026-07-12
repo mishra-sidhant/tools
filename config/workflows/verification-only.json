@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0", "id": "packet-verification-template", "workflow": "verification-only",
+  "objective": "Replace with the verification objective.",
+  "scope": {"read_paths": ["src"], "write_paths": []},
+  "policy": {"id": "verification-only", "permission_grant": {"scope": {"read_paths": ["src"], "write_paths": []}, "allowed_commands": [["pytest"]], "allow_shell": false}, "budget": {"wall_seconds": 120, "output_bytes": 65536}, "network": "best_effort_deny"},
+  "acceptance_criteria": [{"id": "verification-passes", "kind": "deterministic", "evaluator": "tests.run"}],
+  "escalation_rules": [{"trigger": "source change requested", "severity": "high", "owner": "frontier_orchestrator", "action": "pause"}], "idempotency_key": "replace-with-caller-stable-key"
+}

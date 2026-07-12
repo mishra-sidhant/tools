@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "argv": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Argv",
+      "type": "array"
+    },
+    "exit_code": {
+      "title": "Exit Code",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stderr_excerpt": {
+      "maxLength": 4096,
+      "title": "Stderr Excerpt",
+      "type": "string"
+    },
+    "stdout_excerpt": {
+      "maxLength": 4096,
+      "title": "Stdout Excerpt",
+      "type": "string"
+    }
+  },
+  "required": [
+    "argv",
+    "exit_code",
+    "stdout_excerpt",
+    "stderr_excerpt"
+  ],
+  "title": "CommandEvidence",
+  "type": "object"
+}

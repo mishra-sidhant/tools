@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "read_paths": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Read Paths",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "write_paths": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Write Paths",
+      "type": "array"
+    }
+  },
+  "title": "TaskScope",
+  "type": "object"
+}

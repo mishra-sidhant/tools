@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0", "id": "packet-regression-template", "workflow": "regression-first",
+  "objective": "Replace with the failing regression objective.",
+  "scope": {"read_paths": ["tests"], "write_paths": ["tests"]},
+  "policy": {"id": "test-author", "permission_grant": {"scope": {"read_paths": ["tests"], "write_paths": ["tests"]}, "allowed_commands": [["pytest"]], "allow_shell": false}, "budget": {"wall_seconds": 120, "output_bytes": 65536}, "network": "best_effort_deny"},
+  "acceptance_criteria": [{"id": "regression-fails-first", "kind": "deterministic", "evaluator": "tests.run"}],
+  "escalation_rules": [{"trigger": "production path required", "severity": "high", "owner": "frontier_orchestrator", "action": "pause"}], "idempotency_key": "replace-with-caller-stable-key"
+}

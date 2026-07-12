@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "PermissionGrant": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_shell": {
+          "default": false,
+          "title": "Allow Shell",
+          "type": "boolean"
+        },
+        "allowed_commands": {
+          "default": [],
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Allowed Commands",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/TaskScope"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "PermissionGrant",
+      "type": "object"
+    },
+    "ResourceBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_processes": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Max Processes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "wall_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Wall Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wall_seconds",
+        "output_bytes"
+      ],
+      "title": "ResourceBudget",
+      "type": "object"
+    },
+    "TaskScope": {
+      "additionalProperties": false,
+      "properties": {
+        "read_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Read Paths",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "write_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Write Paths",
+          "type": "array"
+        }
+      },
+      "title": "TaskScope",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "$ref": "#/$defs/ResourceBudget"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "network": {
+      "default": "best_effort_deny",
+      "enum": [
+        "deny",
+        "best_effort_deny"
+      ],
+      "title": "Network",
+      "type": "string"
+    },
+    "permission_grant": {
+      "$ref": "#/$defs/PermissionGrant"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "permission_grant",
+    "budget"
+  ],
+  "title": "ExecutionPolicy",
+  "type": "object"
+}

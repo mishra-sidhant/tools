@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "pause",
+        "degrade",
+        "terminate"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "owner": {
+      "enum": [
+        "operator",
+        "frontier_orchestrator",
+        "security_reviewer",
+        "release_reviewer"
+      ],
+      "title": "Owner",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "trigger": {
+      "title": "Trigger",
+      "type": "string"
+    }
+  },
+  "required": [
+    "trigger",
+    "severity",
+    "owner",
+    "action"
+  ],
+  "title": "EscalationRule",
+  "type": "object"
+}

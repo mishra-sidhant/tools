@@ -1,0 +1,47 @@
+{
+  "$defs": {
+    "AcceptanceKind": {
+      "enum": [
+        "deterministic",
+        "model_assisted",
+        "frontier_review_required"
+      ],
+      "title": "AcceptanceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "evaluator": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evaluator"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/AcceptanceKind"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind"
+  ],
+  "title": "AcceptanceCriterion",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "AcceptanceStatus": {
+      "enum": [
+        "pending",
+        "accepted",
+        "rejected",
+        "escalated"
+      ],
+      "title": "AcceptanceStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "criterion_id": {
+      "title": "Criterion Id",
+      "type": "string"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/AcceptanceStatus"
+    }
+  },
+  "required": [
+    "criterion_id",
+    "status"
+  ],
+  "title": "AcceptanceResult",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0", "id": "packet-bounded-patch-template", "workflow": "bounded-patch",
+  "objective": "Replace with the bounded patch objective.",
+  "scope": {"read_paths": ["src"], "write_paths": ["src"]},
+  "policy": {"id": "patch-bounded", "permission_grant": {"scope": {"read_paths": ["src"], "write_paths": ["src"]}, "allowed_commands": [["pytest"]], "allow_shell": false}, "budget": {"wall_seconds": 120, "output_bytes": 65536}, "network": "best_effort_deny"},
+  "acceptance_criteria": [{"id": "targeted-tests-pass", "kind": "deterministic", "evaluator": "tests.run"}],
+  "escalation_rules": [{"trigger": "scope expansion", "severity": "high", "owner": "frontier_orchestrator", "action": "pause"}], "idempotency_key": "replace-with-caller-stable-key"
+}

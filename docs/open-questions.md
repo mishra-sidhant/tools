@@ -1,6 +1,6 @@
 # Open questions
 
-## OQ-M1-001 — Canonical-plan mismatch (blocking)
+## OQ-M1-001 — Canonical-plan mismatch (resolved provisionally)
 
 - **Observed:** The dispatch names `docs/implementation-plan.md` as the
   canonical “v2, 2026-07-12” specification. On branch `m1/foundation`, the
@@ -13,11 +13,10 @@
   no S1/S2 spikes, and differs in phase ordering, deferrals, ADR-008/009,
   and the Tier 1/Tier 2 security statement. The dispatch requires those v2
   provisions and Phases 0–3 in this turn.
-- **Fail-closed interpretation:** `docs/implementation-plan.md` remains the
-  authority named by the dispatch until the operator commits or explicitly
-  authorizes replacement with v2. Therefore no implementation, contract,
-  persistence, executor, DocForge, security, or ADR work may begin: doing so
-  would choose between incompatible specifications.
-- **Operator ruling required:** Commit the supplied v2 file to
-  `docs/implementation-plan.md` on `main` (or explicitly designate it as the
-  canonical spec), then request a fresh M1 dispatch from that resolved base.
+- **Resolution (2026-07-12):** The operator replaced the worktree copy of
+  `docs/implementation-plan.md` with v2 and instructed the implementation to
+  proceed. The update is currently an operator-owned, uncommitted worktree
+  change; it is preserved untouched and excluded from implementation commits.
+- **Remaining repository-state note:** Local `main` still points to the old
+  commit. The operator must commit the v2 plan on `main` (or reconcile it
+  before merge) so the eventual PR has the stated base.

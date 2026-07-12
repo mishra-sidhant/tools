@@ -1,0 +1,15 @@
+.venv/
+.venv-bootstrap/
+.wheel-test/
+.uv-cache/
+.agent-substrate/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+node_modules/
+packs/docforge/output/

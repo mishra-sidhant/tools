@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0", "id": "packet-review-template", "workflow": "independent-review",
+  "objective": "Replace with the independent review objective.",
+  "scope": {"read_paths": ["src"], "write_paths": []},
+  "policy": {"id": "reviewer", "permission_grant": {"scope": {"read_paths": ["src"], "write_paths": []}, "allowed_commands": [], "allow_shell": false}, "budget": {"wall_seconds": 60, "output_bytes": 65536}, "network": "best_effort_deny"},
+  "acceptance_criteria": [{"id": "review-recorded", "kind": "frontier_review_required"}],
+  "escalation_rules": [{"trigger": "security finding", "severity": "critical", "owner": "security_reviewer", "action": "terminate"}], "idempotency_key": "replace-with-caller-stable-key"
+}

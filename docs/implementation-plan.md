@@ -1,111 +1,122 @@
-# Agent Substrate — Veteran Engineering Implementation Plan
+# Agent Substrate — Master Implementation Plan v2
 
-Status: Proposed implementation plan  
-Target repository: `/Users/sidhantmishra/Code/tools`  
-Initial branch: `main`  
-Prepared: 2026-07-12  
+Status: Proposed (supersedes v1 of 2026-07-12)
+Target repository: `/Users/sidhantmishra/Code/tools`
+Initial branch: `main`
+Prepared: 2026-07-12
+
+## 0. Changes from v1
+
+1. Thirteen sequential phases restructured into **three milestones with an explicit cut line**. Value and hypothesis validation move first; infrastructure earns its place by serving a running workload.
+2. **DocForge capability pack added (CAP-16, Section 12)**, absorbing the deterministic document-production toolkit inventoried from the book-production workflow. The substrate gains a capability-pack mechanism (ADR-009); the pack is the M1 tracer-bullet workload.
+3. **Kill-criteria spikes added to M1** (S1 token-economics replay, S2 local-model bake-off) so the project can be stopped cheaply if the core hypothesis fails.
+4. **Model-host process ownership resolved (ADR-008).** The undefined "daemon" from the v1 dependency diagram is replaced by detached model-host processes coordinated through SQLite; a full daemon is explicitly deferred.
+5. **Security posture reframed honestly** into two tiers: v1 policy prevents accidents and honest-agent overreach; adversarial containment (OS sandbox, enforced network denial) is Tier 2 and deferred. The threat model must label every threat accordingly.
+6. **Deferred below the cut line:** cache/incremental execution (CAP-13), the generated capability-catalog CI machinery (replaced by a hand-maintained table for v1), transform adapters beyond formatter + import sort, and broad-format ingestion before M3.
+7. The Phase-9 statistical defect gate becomes a **published economics report**, not a release blocker.
+8. "Mutation tests" renamed **fault-injection/corruption tests** (the v1 usage was not mutation testing in the `mutmut` sense).
+9. Model names in profiles marked **illustrative defaults**; profiles are versioned config, never core code.
+10. Public tool surface keeps ten tools but adds **per-workflow packet templates, a `packet scaffold` command, and repair-hint validation errors** to mitigate the operation-dispatch and packet-authoring failure modes.
 
 ## 1. Executive intent
 
-Build a local-first, model-neutral execution substrate that frontier models and local models can invoke through a stable MCP or CLI interface. The substrate will perform deterministic control-plane work, run bounded local-model agents, enforce permissions, persist evidence, and return compact structured handoffs rather than raw logs.
+Build a local-first, model-neutral execution substrate that frontier models and local models invoke through a stable MCP or CLI interface. The substrate performs deterministic control-plane work, runs bounded local-model agents, enforces permissions, persists evidence, and returns compact structured handoffs rather than raw logs.
 
 The system is not another autonomous architect. Sol, Terra, Luna, or another frontier model remains responsible for decomposition, difficult semantic decisions, and final acceptance. This repository makes their decisions cheap and repeatable to execute.
 
-The finished product must provide four guarantees:
+The substrate hosts **domain capability packs**: self-contained toolkits (starting with DocForge for document production) that encode hard-won, previously memory-resident constraints as code the substrate can invoke, verify, and evidence.
+
+The finished product provides four guarantees:
 
 1. **Deterministic mechanics:** state transitions, permissions, process lifecycle, verification, accounting, artifacts, and handoffs are code-governed.
-2. **Model neutrality:** local and remote orchestrators integrate through MCP, CLI, or a Python API without importing provider-specific logic into the core.
+2. **Model neutrality:** local and remote orchestrators integrate through MCP, CLI, or a Python API without provider-specific logic in the core.
 3. **Evidence over narration:** every operation produces machine-verifiable evidence with artifact references, hashes, commands, exit codes, and policy decisions.
 4. **Bounded delegation:** local agents operate inside explicit read/write/tool/resource limits and escalate ambiguity rather than silently redefining the task.
 
 ## 2. Product boundary
 
-### 2.1 In scope
+### 2.1 In scope for v0.1.0 (M1 + M2 + M3)
 
 - Typed work packets, acceptance criteria, evidence, handoffs, review findings, and run manifests.
-- Durable task/run lifecycle with cancellation, retries, leases, checkpoints, idempotency, and recovery.
-- Deterministic repository, filesystem, shell, Git, test, lint, build, packaging, security, artifact, and ingestion operations.
-- Policy compilation and enforcement at dispatch, context, tool, filesystem, process, and commit boundaries.
+- Durable task/run lifecycle with cancellation, retries, leases, idempotency, and recovery.
+- Deterministic repository, filesystem, shell, Git, test, lint, build, packaging, security-scan, and artifact operations.
+- Policy compilation and enforcement at dispatch, context, tool, filesystem, process, and commit boundaries (Tier 1 semantics — see Section 9).
 - Content-addressed artifact storage and SQLite-backed run state.
 - Local model registry, memory-fit planning, load/health/drain/unload lifecycle, and backend adapters.
 - Bounded local-agent execution against approved work packets.
 - Compact handoff generation and validation.
 - CLI, Python API, and MCP interfaces over one application-service layer.
+- **DocForge capability pack:** dual-target document rendering (PDF via ReportLab, DOCX via docx-js), shared design system, preflight linters, post-build verification, manifest renderer.
 - Codex plugin packaging with skills, hooks, and MCP configuration.
-- Replay/evaluation harness using representative Universal Orchestrator tasks.
+- Replay/evaluation harness using representative Universal Orchestrator tasks, plus a published economics report.
+- Hand-maintained capability table (`docs/CAPABILITIES.md`) with stable IDs across 16 categories.
 
-### 2.2 Explicitly out of scope for v1
+### 2.2 Below the cut line (explicitly deferred)
 
-- Replacing frontier-model architectural judgment.
-- Training, fine-tuning, or quantizing models.
-- Hosting a public multi-tenant service.
-- Distributed scheduling across several machines.
-- Kubernetes, Temporal, Redis, or an external message broker.
-- A graphical dashboard beyond machine-readable status and optional local HTML reports.
-- Automatic Git commit, push, merge, or pull-request creation by local agents.
-- Arbitrary network access from local agents.
-- Semantic claims that a test suite cannot support.
+- **Cache and incremental execution (CAP-13) in its entirety.** Fingerprinted dependency-invalidation caching is a build-system-scale project; the v1 workloads (agent runs, test executions) are side-effectful and rarely repeated identically. If revived post-v1, cache applies only to pure derivations (ingestion, inventory, context builds) — never verification runs.
+- **Generated capability catalog and manifest-CI machinery.** v1 ships a hand-maintained table with stable IDs; generation, TOML manifests per category, and CI symbol/path validation are post-v1.
+- Transform adapters beyond formatter invocation and import sorting (lint autofix, symbol rename, codemods, generated-code refresh, guarded substitutions).
+- Ingestion beyond text, Markdown, source code, and JSON/JSONL/YAML/TOML/CSV until M3 (PDF/DOCX/XLSX/PPTX extraction and safe archives land in M3; BM25 retrieval is post-v1).
+- A long-running daemon process (ADR-008 chooses detached model hosts + DB coordination for v1).
+- Rust isolation helper; HTTP MCP transport; MLX-specific optimizations; macOS `sandbox-exec` / Endpoint Security integration.
+- Replacing frontier-model architectural judgment; training/fine-tuning/quantizing models; multi-tenant hosting; distributed scheduling; Kubernetes/Temporal/Redis/brokers; graphical dashboards; automatic Git commit/push/merge/PR by local agents; arbitrary network access from local agents; semantic claims a test suite cannot support.
 
 ## 3. Engineering principles
 
-1. **Pure core, impure edges.** Domain contracts and state transitions must not import MCP, CLI, shell, model, or persistence implementations.
-2. **One authoritative execution path.** CLI, MCP, tests, and Python callers invoke the same application services.
-3. **Fail closed.** Missing policy, malformed packets, unknown tools, stale leases, and absent evidence block mutation or finalization.
-4. **Least privilege per packet.** Access is granted by task, path, command, network, duration, and output limit.
-5. **Artifacts by reference.** Large outputs are stored once and returned as bounded excerpts plus content-addressed references.
-6. **Idempotent mutations.** Every mutating public operation requires a caller-stable idempotency key.
-7. **Explicit versioning.** Contracts, database schema, artifacts, model profiles, policies, and tool protocols carry versions.
-8. **Observable state.** Every transition and side effect emits a structured event.
-9. **No hidden model decisions.** Model selection and permissions are explainable from declared roles and profiles.
-10. **Tests prove claims.** Every security, lifecycle, cost, or delivery claim receives a failing-first regression or mutation test.
+1. **Pure core, impure edges.** Domain contracts and state transitions import no MCP, CLI, shell, model, or persistence implementations.
+2. **No project-specific logic in core.** Domain toolkits ship as capability packs. Dependency is one-way: the substrate wraps a pack; a pack never imports the substrate.
+3. **Kill criteria before construction.** The economic hypothesis is tested by spike before the investment that depends on it.
+4. **One authoritative execution path.** CLI, MCP, tests, and Python callers invoke the same application services.
+5. **Fail closed.** Missing policy, malformed packets, unknown tools, stale leases, and absent evidence block mutation or finalization.
+6. **Least privilege per packet.** Access is granted by task, path, command, network, duration, and output limit.
+7. **Artifacts by reference.** Large outputs are stored once and returned as bounded excerpts plus content-addressed references.
+8. **Idempotent mutations.** Every mutating public operation requires a caller-stable idempotency key; replay with a different payload is a conflict error.
+9. **Explicit versioning.** Contracts, database schema, artifacts, model profiles, policies, packs, and tool protocols carry versions.
+10. **Observable state.** Every transition and side effect emits a structured event.
+11. **No hidden model decisions.** Model selection and permissions are explainable from declared roles and profiles.
+12. **Tests prove claims.** Every security, lifecycle, cost, or delivery claim receives a failing-first regression or fault-injection test. Claims the tests cannot support are not made.
 
 ## 4. Technology decisions
 
-### 4.1 Initial implementation stack
+### 4.1 Implementation stack
 
-- Python 3.12 as the implementation language.
-- `uv` for environment, locking, running, and packaging.
+- Python 3.12; `uv` for environment, locking, running, packaging.
 - Pydantic v2 for runtime contracts and JSON Schema generation.
-- SQLite in WAL mode for local durable state.
+- SQLite in WAL mode for durable state.
 - `asyncio` and `asyncio.subprocess` for supervision and cancellation.
-- MCP Python SDK for the stdio server; pin the selected version in `uv.lock` after a compatibility spike.
-- `pytest`, `pytest-asyncio`, Hypothesis, Ruff, and mypy for validation.
-- Standard-library `tomllib` for configuration; write TOML through a small tested serializer or a narrowly selected dependency.
-- `psutil` only if native process/resource inspection proves insufficient during Phase 6.
+- MCP Python SDK for the stdio server; pin after a compatibility spike.
+- `pytest`, `pytest-asyncio`, Hypothesis, Ruff, mypy.
+- `tomllib` for reading config; TOML writes through a small tested serializer.
+- `psutil` only if native inspection proves insufficient in M2.
+- **DocForge pack additionally requires:** ReportLab, pdf2image + poppler-utils, fontTools, Node + docx-js, headless LibreOffice. These are pack dependencies declared in `packs/docforge/bootstrap.sh`, never substrate-core dependencies.
 
-### 4.2 Deferred implementation choices
+### 4.2 Architecture decision records
 
-- Rust helper for stronger process isolation on macOS.
-- HTTP MCP transport; v1 starts with local stdio.
-- MLX-specific optimizations beyond launching a configured backend command.
-- macOS `sandbox-exec` or Endpoint Security integration; begin with workspace, environment, command, and process controls that can be tested portably.
-
-### 4.3 Architecture decision records
-
-Create and approve these ADRs before their dependent phases:
+Approve before dependent milestones:
 
 - ADR-001: domain boundaries and dependency direction.
-- ADR-002: SQLite state model and event persistence.
+- ADR-002: SQLite state model and event persistence — **must decide** aiosqlite vs. thread-executor-per-connection, and the cross-process single-writer rule (busy-timeout semantics when CLI and MCP server run concurrently).
 - ADR-003: artifact URI and content-addressing scheme.
-- ADR-004: command execution and sandbox boundary.
+- ADR-004: command execution and sandbox boundary (records the Tier 1/Tier 2 split from Section 9).
 - ADR-005: local model process lifecycle and backend contract.
 - ADR-006: MCP tool granularity and large-output policy.
 - ADR-007: plugin/hooks enforcement versus core policy enforcement.
+- **ADR-008: model-host process ownership.** v1 decision: model server processes run detached (own process group, pidfile, session row + lease in SQLite) so residency survives MCP client-session churn; any authorized client adopts, health-checks, drains, or stops a host via DB coordination. A supervising daemon is the deferred alternative; the ADR states the invariant either design must satisfy: *a model host is never orphaned and never outlives its lease unfenced.*
+- **ADR-009: capability-pack contract.** What a pack provides (CLI entrypoints, capability records, verifier registrations, bootstrap, tests), what it may depend on (nothing in the substrate), and how the substrate discovers and wraps it.
 
-## 5. Target repository layout
+## 5. Repository layout
 
 ```text
 tools/
 ├── README.md
 ├── AGENTS.md
-├── LICENSE
+├── LICENSE                      # Apache-2.0
 ├── SECURITY.md
 ├── CONTRIBUTING.md
 ├── pyproject.toml
 ├── uv.lock
 ├── .gitignore
-├── .codex-plugin/
-│   └── plugin.json
+├── .codex-plugin/plugin.json
 ├── .mcp.json
 ├── skills/
 │   ├── delegate-local-work/SKILL.md
@@ -132,6 +143,17 @@ tools/
 │   ├── observability/
 │   ├── interfaces/
 │   └── configuration/
+├── packs/
+│   └── docforge/                # Section 12; standalone, substrate-free
+│       ├── bootstrap.sh
+│       ├── identity.json
+│       ├── pipeline/pdf/
+│       ├── pipeline/docx/
+│       ├── lint/
+│       ├── verify/
+│       ├── transforms/
+│       ├── templates/
+│       └── tests/
 ├── config/
 │   ├── model-profiles/
 │   ├── permission-profiles/
@@ -140,26 +162,17 @@ tools/
 ├── schemas/
 ├── migrations/
 ├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── security/
-│   ├── concurrency/
-│   ├── mutation/
-│   ├── mcp/
-│   └── fixtures/
+│   ├── unit/  integration/  security/  concurrency/
+│   ├── fault_injection/  mcp/  fixtures/
 ├── evals/
-│   ├── deterministic-tools/
-│   ├── handoff-quality/
-│   ├── model-routing/
-│   ├── patch-discipline/
-│   └── historical-replay/
+│   ├── deterministic-tools/  handoff-quality/  model-routing/
+│   ├── patch-discipline/  historical-replay/
 ├── examples/
-│   ├── python-project/
-│   ├── typescript-project/
-│   └── universal-orchestrator/
+│   ├── python-project/  typescript-project/  universal-orchestrator/
 └── docs/
     ├── architecture.md
-    ├── implementation-plan.md
+    ├── implementation-plan.md   # this file
+    ├── CAPABILITIES.md          # hand-maintained v1 capability table
     ├── threat-model.md
     ├── contracts.md
     ├── tool-catalog.md
@@ -168,52 +181,29 @@ tools/
     └── integrations/
 ```
 
-Dependency direction is mandatory:
+Dependency direction is mandatory and CI-enforced by an import-boundary test:
 
 ```text
 contracts → core → application
-                    ↓
- policy / workspace / executors / persistence / artifacts
-                    ↓
-       model_runtime / local_agents / verification
-                    ↓
-             CLI / MCP / daemon / plugin
-```
+                     ↓
+  policy / workspace / executors / persistence / artifacts
+                     ↓
+        model_runtime / local_agents / verification
+                     ↓
+              CLI / MCP / plugin
 
-CI must include an import-boundary test so inner layers cannot begin depending on adapters.
+packs/*  ← invoked by executors as external CLIs; import nothing from src/
+```
 
 ## 6. Domain contracts
 
 ### 6.1 Required v1 types
 
-- `WorkPacket`
-- `TaskScope`
-- `AcceptanceCriterion`
-- `EscalationRule`
-- `ExecutionPolicy`
-- `PermissionGrant`
-- `ResourceBudget`
-- `ModelRole`
-- `ModelProfile`
-- `ToolDescriptor`
-- `ToolInvocation`
-- `CommandEvidence`
-- `FileEvidence`
-- `PatchEvidence`
-- `AcceptanceResult`
-- `Handoff`
-- `ReviewFinding`
-- `RunRecord`
-- `TaskRecord`
-- `LeaseRecord`
-- `StructuredEvent`
-- `ArtifactDescriptor`
-- `RunManifest`
+`WorkPacket`, `TaskScope`, `AcceptanceCriterion`, `EscalationRule`, `ExecutionPolicy`, `PermissionGrant`, `ResourceBudget`, `ModelRole`, `ModelProfile`, `ToolDescriptor`, `ToolInvocation`, `CommandEvidence`, `FileEvidence`, `PatchEvidence`, `AcceptanceResult`, `Handoff`, `ReviewFinding`, `RunRecord`, `TaskRecord`, `LeaseRecord`, `StructuredEvent`, `ArtifactDescriptor`, `RunManifest`.
 
 ### 6.2 Contract invariants
 
-- IDs are opaque, stable strings generated once.
-- Timestamps are UTC RFC 3339.
+- IDs are opaque, stable strings generated once. Timestamps are UTC RFC 3339.
 - Paths are repository-relative after canonicalization; public contracts never accept unresolved `..` traversal.
 - Commands are structured argv arrays, never shell strings, unless a policy explicitly authorizes a shell.
 - Every acceptance criterion declares a machine-checkable evaluator or `frontier_review_required`.
@@ -224,14 +214,21 @@ CI must include an import-boundary test so inner layers cannot begin depending o
 
 ### 6.3 Versioning
 
-- Begin all public contracts at `schema_version = "1.0"`.
-- Generate JSON Schemas from the runtime models and check generated files into `schemas/`.
-- CI fails if generated schemas differ from committed schemas.
+- All public contracts begin at `schema_version = "1.0"`.
+- JSON Schemas are generated from runtime models and committed to `schemas/`; CI fails on drift.
 - Migrations are append-only and independently tested.
+
+### 6.4 Packet authoring ergonomics
+
+Twenty-two composable types are too heavy a surface for reliable free-form authoring by an orchestrating model. Therefore:
+
+- Each of the six workflows (Section 11) ships a **packet template** the frontier model fills by slot rather than composes.
+- `agent-substrate packet scaffold <workflow>` emits a valid skeleton.
+- `validate_work_packet` returns machine-readable **repair hints** (field path, violated constraint, suggested fix), not bare rejections.
 
 ## 7. Public tool surface
 
-Do not expose every internal primitive as an MCP tool. Tool-schema volume itself consumes frontier tokens and increases selection errors. Expose a compact public surface:
+Ten public MCP tools; internal primitives stay behind application services:
 
 1. `inspect_workspace`
 2. `validate_work_packet`
@@ -244,38 +241,25 @@ Do not expose every internal primitive as an MCP tool. Tool-schema volume itself
 9. `cancel_run`
 10. `finalize_run`
 
-Administrative model lifecycle stays in the CLI and behind `run_local_agent`:
+**Dispatch-risk mitigation:** `run_verified_operation` multiplexes many operations behind one `operation` field, which relocates tool-selection errors into a nested enum. Mitigation: operations are grouped per workflow template, each template documents its legal operations inline, and eval `deterministic-tools/` measures dispatch accuracy per frontier client. If measured dispatch error exceeds threshold, split into workflow-shaped tools within the same ten-tool budget.
+
+Administrative model lifecycle stays in the CLI:
 
 ```text
-agent-substrate models list
-agent-substrate models status
-agent-substrate models verify <profile>
-agent-substrate models load <profile>
-agent-substrate models unload
+agent-substrate models list|status|verify <profile>|load <profile>|unload
 agent-substrate runs inspect <run-id>
 agent-substrate artifacts verify <run-id>
+agent-substrate packet scaffold <workflow>
+agent-substrate capabilities list|show <id>
 ```
 
 ### 7.1 MCP result rules
 
-Every MCP result returns:
-
-- `schema_version`
-- operation/run/task ID
-- status
-- concise summary with a strict character ceiling
-- policy decision
-- acceptance summary
-- artifact references
-- escalation flags
-
-Full logs, diffs, repository maps, test reports, and manifests are MCP resources or content-addressed local artifacts read only on demand.
+Every MCP result returns `schema_version`, operation/run/task ID, status, a summary under a strict character ceiling, policy decision, acceptance summary, artifact references, and escalation flags. Full logs, diffs, repository maps, test reports, rendered documents, and manifests are MCP resources or content-addressed artifacts read only on demand. MCP never returns unbounded output.
 
 ## 8. Persistence and artifact design
 
 ### 8.1 Runtime home
-
-Default project state:
 
 ```text
 <workspace>/.agent-substrate/
@@ -287,184 +271,187 @@ Default project state:
 └── quarantine/
 ```
 
-Support `AGENT_SUBSTRATE_HOME` for an explicit alternate location.
+`AGENT_SUBSTRATE_HOME` selects an alternate location.
 
 ### 8.2 SQLite requirements
 
-- WAL mode and configured busy timeout.
-- Foreign keys enabled.
-- Explicit transactions for state transitions and idempotency records.
-- Tables for runs, tasks, attempts, leases, events, artifacts, idempotency keys, model sessions, policy decisions, and handoffs.
-- No large stdout or binary content in SQLite; store artifact metadata and digests only.
-- Crash recovery test after every transaction boundary used in execution.
+- WAL mode, configured busy timeout, foreign keys on, explicit transactions for state transitions and idempotency records.
+- Tables: runs, tasks, attempts, leases, events, artifacts, idempotency keys, model sessions, policy decisions, handoffs.
+- No large stdout or binary content in SQLite; artifact metadata and digests only.
+- **Multi-process rule (per ADR-002/008):** concurrent CLI and MCP processes are supported writers; all mutations go through short transactions with lease fencing; crash-recovery tests cover every transaction boundary used in execution, including a writer killed mid-transaction while a second process holds an active lease.
 
 ### 8.3 Artifact protocol
 
-- URI form: `artifact://sha256/<digest>`.
-- Atomic write to temporary path, fsync where material, hash, then rename.
-- Metadata records media type, size, producer, run/task, created time, sensitivity, and schema version.
-- Secret scanner runs before artifacts become readable to a model.
-- Run finalization writes a manifest and checksum ledger covering every retained artifact.
+- URI form `artifact://sha256/<digest>`; atomic write to temp path, fsync where material, hash, rename.
+- Metadata: media type, size, producer, run/task, created time, sensitivity, schema version.
+- Secret scanner runs before artifacts become model-readable.
+- Run finalization writes a manifest and checksum ledger covering every retained artifact; retention never deletes artifacts referenced by an unexpired manifest.
 
 ## 9. Policy and security model
 
-### 9.1 Enforcement boundaries
+### 9.1 Two-tier honesty
 
-Policy is checked independently at:
+**Tier 1 (v0.1.0):** prevention of accidents and honest-agent overreach. Path canonicalization and grant checks, argv-only execution, environment stripping, command and tool allowlists, output caps, timeouts, process-tree cleanup, lease fencing, secret scanning.
 
-1. Packet validation.
-2. Workspace/context preparation.
-3. Model selection and launch.
-4. Tool invocation.
-5. Filesystem mutation.
-6. Process execution.
-7. Artifact publication.
-8. Handoff acceptance.
+**Tier 2 (deferred):** adversarial containment. OS-level sandboxing (`sandbox-exec`/Endpoint Security or a Rust helper) and enforced network denial for spawned processes.
 
-### 9.2 Permission profiles
+The distinction matters because Tier 1 checks live in Python and **cannot contain a child process**. A project command (`pytest`, a build tool) runs with full user privileges; a poisoned repository — prompt injection in source or test output is on the threat list — can act during a "verification-only" run regardless of path policy. Until Tier 2 lands, the threat model classifies each threat as **prevented / detected / deferred-with-residual-risk**, and prompt-injection-driven exfiltration by executed project code is *detected at best, not prevented*. Documentation must never imply otherwise. Network denial in v1 is best-effort (stripped proxy env, documented residual risk), not enforcement.
 
-Ship these profiles:
+### 9.2 Enforcement boundaries
 
-- `inspect-only`: repository reads and deterministic analysis; no writes or network.
-- `test-author`: write only declared test/fixture paths; no production changes.
-- `patch-bounded`: write declared paths; focused commands; no commit.
-- `reviewer`: read patch and evidence; no workspace mutation.
-- `verification-only`: run allowlisted commands; no source writes.
-- `docs-only`: write declared documentation paths.
+Policy is checked independently at: packet validation; workspace/context preparation; model selection and launch; tool invocation; filesystem mutation; process execution; artifact publication; handoff acceptance.
 
-### 9.3 Threats to address before v1
+### 9.3 Permission profiles
 
-- Prompt injection in repository files and test output.
-- Secret leakage into model prompts, logs, artifacts, or handoffs.
-- Path traversal and symlink escape.
-- Command injection through shell strings.
-- Archive traversal and decompression bombs.
-- Stale or forged work packets.
-- Local model returning tool calls outside its grant.
-- Late model completion committing after timeout/cancellation.
-- Artifact reference substitution.
-- Duplicate mutation after client retry.
-- Process leaks after model switching.
-- Unbounded output exhausting memory or context.
+`inspect-only`, `test-author`, `patch-bounded`, `reviewer`, `verification-only`, `docs-only` — semantics as in v1. DocForge adds `render-only`: read manuscript sources and pack config, write only to the designated output directory, run only pack-allowlisted commands.
 
-The threat model must state what is prevented, detected, deferred, and operator-controlled.
+### 9.4 Threats to address before v1
+
+Prompt injection in repository files and test output; secret leakage into prompts/logs/artifacts/handoffs; path traversal and symlink escape; command injection through shell strings; archive traversal and decompression bombs; stale or forged work packets; local models issuing tool calls outside grant; late completion after timeout/cancellation; artifact reference substitution; duplicate mutation after client retry; process leaks after model switching; unbounded output exhausting memory or context. Each carries a Tier classification in `threat-model.md`.
 
 ## 10. Local model runtime
 
 ### 10.1 Backend contract
 
-Each backend implements:
+Each backend implements `verify_installation()`, `inspect_model(profile)`, `estimate_memory(profile, context)`, `start(profile, resource_budget)`, `health(session)`, `invoke(session, request)`, `drain(session, deadline)`, `stop(session, force_after)`, `verify_released(session)`. Configurable command adapters for llama.cpp, MLX, Ollama, and generic OpenAI-compatible endpoints; no backend inference libraries in core.
 
-- `verify_installation()`
-- `inspect_model(profile)`
-- `estimate_memory(profile, context)`
-- `start(profile, resource_budget)`
-- `health(session)`
-- `invoke(session, request)`
-- `drain(session, deadline)`
-- `stop(session, force_after)`
-- `verify_released(session)`
+### 10.2 Model profiles (illustrative defaults — versioned config, never core code)
 
-Start with configurable command adapters for llama.cpp, MLX, Ollama, and generic OpenAI-compatible endpoints. Do not embed backend-specific inference libraries into the core.
+- `quality-worker`: e.g. Qwen3.6-27B Q5_K_M.
+- `throughput-worker`: e.g. Qwen3.6-35B-A3B Q4/Q5_K_M.
+- `patch-specialist`: e.g. Devstral Small 2 24B Q6_K.
+- `independent-reviewer`: e.g. GLM-4.7-Flash Q5_K_M.
+- `structured-worker`: e.g. gpt-oss-20b MXFP4.
+- `tiny-tool-router`: optional 1–2B tool profile.
 
-### 10.2 Model profiles
-
-Profiles declare role rather than merely a model name:
-
-- `quality-worker`: Qwen3.6-27B Q5_K_M.
-- `throughput-worker`: Qwen3.6-35B-A3B Q4_K_M or Q5_K_M.
-- `patch-specialist`: Devstral Small 2 24B Q6_K.
-- `independent-reviewer`: GLM-4.7-Flash Q5_K_M.
-- `structured-worker`: gpt-oss-20b native MXFP4.
-- `tiny-tool-router`: LFM2.5/LFM2 1.2B tool profile, optional.
-
-No model files are committed to this repository. Profiles reference operator-managed absolute paths or backend model identifiers.
+No model files are committed; profiles reference operator-managed paths or backend identifiers. Spike S2 (Section 15) validates the roster before M2 investment; the bake-off eval re-validates on profile change.
 
 ### 10.3 Lifecycle rules
 
-- One large model resident by default.
-- Batch tasks by role to minimize model churn.
-- Terminate the server process to guarantee unload instead of relying solely on an in-process unload API.
-- Health check after start and before assignment.
-- Drain active requests before normal stop.
-- Force kill after bounded grace period.
-- Confirm process exit and memory-pressure recovery.
-- Fence all completion commits with an active execution lease.
-- Record load time, warm-up time, peak memory, tokens/second, and stop outcome.
+One large model resident by default; batch tasks by role to minimize churn; terminate the server process to guarantee unload; health check after start and before assignment; drain before normal stop; force kill after bounded grace; confirm process exit and memory recovery; fence all completion commits with an active lease; record load time, warm-up, peak memory, tokens/second, stop outcome. Model hosts run detached per ADR-008 and survive MCP client-session end; a hung host cannot keep a valid completion lease.
 
 ## 11. Local-agent execution
 
-### 11.1 Execution sequence
+### 11.1 Sequence
+
+validate packet → compile policy → create isolated workspace → build bounded context → select model profile → start/reuse healthy model session → launch agent with tool grants → execute until completion/escalation/timeout → run deterministic acceptance gates → build and validate handoff → persist evidence → clean or retain workspace by policy.
+
+### 11.2 Constraints
+
+The system prompt includes objective, scope, invariants, forbidden actions, required return schema, and escalation conditions. The agent never receives secrets by default; cannot change acceptance criteria; cannot widen path or tool grants; cannot commit or merge; stops when ambiguity matches an escalation rule. Its narrative is non-authoritative; filesystem and command evidence are authoritative.
+
+### 11.3 Workflows
+
+Six shipped workflows, each with a packet template: inspect, regression-first, bounded patch, independent review, docs-only, verification-only.
+
+## 12. DocForge capability pack (CAP-16: Document production)
+
+### 12.1 Origin and purpose
+
+Distilled from the book-production pipeline, where the same toolchain was rebuilt every container session and its hardest-won constraints lived only in model memory. DocForge moves those constraints into code that cannot be forgotten or misapplied, and gives the substrate its first real, fully deterministic workload.
+
+### 12.2 Two consumers, one hard rule
+
+1. **Claude.ai container sessions:** `git clone` + `bootstrap.sh`, then invoke pack CLIs directly. The pack must be fully operational with zero substrate code present.
+2. **The substrate:** wraps each pack CLI as a verified operation with policy, evidence, and artifact capture, under the `render-only` profile.
+
+Hard rule (ADR-009): **the pack never imports the substrate.** Dependency is strictly one-way.
+
+### 12.3 Pack layout
 
 ```text
-validate packet
-  → compile policy
-  → create isolated workspace
-  → build bounded context
-  → select model profile
-  → start/reuse healthy model session
-  → launch agent with tool grants
-  → execute until completion/escalation/timeout
-  → run deterministic acceptance gates
-  → build and validate handoff
-  → persist evidence
-  → clean or retain workspace by policy
+packs/docforge/
+├── bootstrap.sh          # reportlab, pdf2image, poppler, fontTools, npm docx,
+│                         # font checks — one shot, idempotent
+├── identity.json         # single design-system source of truth
+├── pipeline/pdf/         # ReportLab framework
+│   ├── framework.py      # ReportDocTemplate, geometry, header/footer, sections
+│   ├── styles.py         # h1–h4/body/caption hierarchy (terracotta/slate/serif)
+│   ├── flowables.py      # PullQuote, InscriptionBox, SectionDivider
+│   ├── fonts.py          # registration + environment-aware substitution
+│   ├── cover.py          # parameterized cover (series, title, subtitle, epigraph)
+│   ├── toc.py            # notify-hook TOC wiring
+│   ├── tables.py         # house-style table factory
+│   └── timeline.py       # parameterized date-span figure renderer
+├── pipeline/docx/
+│   ├── build.js          # orchestrator: content modules → Document → .docx
+│   ├── housestyle.js     # HeadingLevel-based styles, fonts, colors, spacing
+│   ├── tables.js         # table factory (see encoded invariants)
+│   ├── numbering.js      # LevelFormat.BULLET numbering reference
+│   ├── pullquote.js      # left-bordered quote paragraphs matching PDF pipeline
+│   ├── sections.js       # cover, TableOfContents, header/footer, page breaks
+│   └── sanitize.js       # mandatory text pass-through (see encoded invariants)
+├── lint/                 # preflight — run on source before any build
+│   ├── tail_lint.py      # closing `];` + module.exports present in every module
+│   ├── glyph_check.py    # fontTools cmap coverage for every manuscript codepoint
+│   ├── palette_audit.py  # hex values outside identity.json are flagged
+│   ├── anachronism.py    # blacklist scan with suggested period alternatives
+│   ├── register_tags.py  # [ATTESTED]/[RECONSTRUCTED]/[NOVELISTIC] presence
+│   ├── length_estimate.py# word count → projected pages per section
+│   └── config/           # anachronisms.toml, tag rules — project-editable data
+├── verify/               # post-build — run on the artifact
+│   ├── build_runner.py   # executes builds, parses errors → pass/fail + line
+│   ├── soffice_convert.py# headless LibreOffice docx→PDF wrapper (sandbox-safe
+│   │                     #   invocation; AF_UNIX/seccomp gotcha encoded)
+│   ├── rasterize.py      # pdf2image page-image loop
+│   ├── page_anomaly.py   # blank/near-empty pages, margin collisions (pixel heuristics)
+│   ├── page_report.py    # expected vs actual pages; TOC numbers vs real headings
+│   └── normalize_hash.py # strip zip/PDF timestamps → stable content hash
+├── transforms/
+│   ├── manifest_render.py# KEYSTONE: typed blocks → either pipeline (see 12.5)
+│   ├── md_tables.py      # markdown tables → table-factory input structure
+│   └── extractors.py     # timelines/tables/heading trees from finished dossiers
+├── templates/            # content-module schema + example modules
+├── environment.py        # verifier: fonts registered, poppler present,
+│                         # node/docx versions, output dirs writable
+└── tests/                # incl. the two-page dummy-dossier smoke fixture
 ```
 
-### 11.2 Agent constraints
+### 12.4 Encoded invariants
 
-- The system prompt includes objective, scope, invariants, forbidden actions, required return schema, and escalation conditions.
-- The agent never receives secrets by default.
-- It cannot change acceptance criteria.
-- It cannot widen its path or tool grants.
-- It cannot commit or merge.
-- It stops when ambiguity matches an escalation rule.
-- Its narrative is non-authoritative; filesystem and command evidence are authoritative.
+These rules previously survived only as model discipline. Each becomes a code path with a test that fails when the rule is bypassed:
 
-## 12. Codex and generic integrations
+1. **DXA width rule (docx):** tables require explicit `columnWidths` **plus** per-cell DXA widths; the table factory is the only construction path and applies both unconditionally.
+2. **Shading rule (docx):** cell shading uses `ShadingType.CLEAR` with `fill`; the factory forbids other shading types.
+3. **TOC rule (docx):** heading styles are created via the `HeadingLevel` enum, or `TableOfContents` silently breaks; `housestyle.js` is the only style source.
+4. **Bullet rule (docx):** bullets render only through the `numbering` reference with `LevelFormat.BULLET`; `numbering.js` owns it.
+5. **Run-content rule (docx):** no `\n` inside a `TextRun`; `sanitize.js` splits on newlines and strips blacklisted characters, and every text path flows through it — the rule is structurally unbypassable.
+6. **Glyph rule (both):** the ▶/□ blacklist generalizes to a fontTools cmap check of every manuscript codepoint against the embedded fonts; unrenderable glyphs fail lint, never appear as boxes in render.
+7. **Font substitution rule:** `identity.json` declares font *intents*; `fonts.py` resolves per environment (Liberation as the container's Georgia substitute; native fonts on macOS).
+8. **Tail rule:** every content module ends with its closing `];` and exports; tail-lint kills the recurrent str_replace-dropped-tail failure mode (~15 lines of code).
+9. **Reproducibility rule:** PDF builds set ReportLab invariant mode; DOCX hashes are computed post-normalization (zip timestamps stripped) so repeated builds from identical input are hash-stable.
 
-### 12.1 Codex plugin
+### 12.5 Manifest renderer (keystone)
 
-Package at repository root:
+A typed content-block format — heading, body, pullquote, table, figure, timeline — rendered to house-style output by **both** pipelines. Once it exists, the PDF and DOCX frameworks collapse behind one data format: content modules become generatable and validatable data rather than hand-written JS/Python, and the file-truncation class of failures disappears. The markdown-table normalizer feeds drafted tables into the same structure. Delivered in M2; the M1 port runs the pipelines in their current module-based form first.
 
-- Required `.codex-plugin/plugin.json`.
-- `.mcp.json` pointing to the local stdio server.
-- Skills for delegation, verified operations, model management, and handoff review.
-- Hooks for pre-tool policy and post-tool evidence checks.
+### 12.6 Substrate integration
 
-Codex configuration must default mutation tools to approval or writes-only policy and allow read/status tools automatically. Keep the allowlist explicit.
+- Each pack operation is a capability record under CAP-16 (`docforge.lint.all`, `docforge.build.pdf`, `docforge.build.docx`, `docforge.convert.pdf`, `docforge.verify.render`, `docforge.render.manifest`, …) in `docs/CAPABILITIES.md`.
+- Preflight linters and post-build verifiers register as **deterministic acceptance evaluators** (CAP-15): a dossier packet's acceptance criteria are literally `docforge.lint.* pass` + `docforge.verify.* pass`.
+- Rendered documents, rasterized pages, and lint reports persist as content-addressed artifacts; handoffs reference them.
+- Under the substrate, the standalone delivery step is superseded by the artifact store; the pack keeps a minimal `deliver` command for container use only.
 
-Reference documentation:
+### 12.7 Pack exit gates
 
-- `https://developers.openai.com/codex/concepts/customization`
-- `https://developers.openai.com/codex/plugins/build#plugin-structure`
-- `https://developers.openai.com/codex/config-advanced#hooks`
-- `https://developers.openai.com/codex/config-reference#configtoml`
+- `bootstrap.sh` from a clean environment to green `environment.py` verification in one invocation.
+- The two-page dummy dossier passes lint → build (PDF + DOCX) → convert → rasterize → verify end to end with **zero model involvement**.
+- Every encoded invariant (12.4) has a test that fails when the invariant is violated.
+- Repeated builds from identical input produce identical normalized hashes.
+- The pack runs standalone with no substrate import (CI-enforced).
 
-### 12.2 Other models
+## 13. Codex and generic integrations
 
-- Any MCP-capable frontier client uses the same server.
-- Non-MCP clients invoke the CLI with JSON input/output.
-- Python applications import the application service API.
-- Provider-specific prompt or tool formatting is isolated in client adapters, never in domain contracts.
+- **Codex plugin:** `.codex-plugin/plugin.json`, `.mcp.json` to the local stdio server, four concise skills, pre-tool policy and post-tool audit hooks. Mutation tools default to approval; read/status tools auto-allowed; explicit allowlist. Reference docs as in v1 (developers.openai.com codex customization/plugins/hooks/config).
+- **Other clients:** any MCP-capable frontier client uses the same server; non-MCP clients use CLI JSON mode; Python applications import the application services. Provider-specific formatting lives in client adapters, never in contracts.
 
-## 13. Verification strategy
+## 14. Verification strategy
 
-### 13.1 Test pyramid
+### 14.1 Test pyramid
 
-- Pure unit tests for contracts, state transitions, policy, routing, and accounting.
-- Property tests for path canonicalization, idempotency, state machines, and serialization.
-- Integration tests for SQLite, filesystem, subprocess, Git, CLI, and MCP.
-- Security tests for traversal, injection, secrets, environment leakage, and forbidden tools.
-- Concurrency tests for cancellation, stale leases, double completion, model drain, and late responses.
-- Mutation tests for corrupted packets, manifests, artifacts, database rows, and handoffs.
-- Fixture-backed model-runtime tests that never require downloading or invoking a real model in CI.
-- Opt-in operator smoke tests for each configured local backend.
-- Historical replay evals comparing frontier-only and delegated workflows.
+Pure unit tests (contracts, transitions, policy, routing, accounting); property tests (path canonicalization, idempotency, state machines, serialization); integration tests (SQLite, filesystem, subprocess, Git, CLI, MCP, DocForge builds); security tests (traversal, injection, secrets, environment leakage, forbidden tools); concurrency tests (cancellation, stale leases, double completion, drain, late responses, cross-process writers); **fault-injection tests** (corrupted packets, manifests, artifacts, database rows, handoffs); fixture-backed model-runtime tests that never download or invoke a real model in CI; opt-in operator smoke tests per configured backend; historical replay evals.
 
-### 13.2 Mandatory release commands
-
-These commands should become stable by Phase 1:
+### 14.2 Mandatory release commands (stable by end of M1)
 
 ```bash
 uv sync --locked --all-extras
@@ -475,651 +462,119 @@ uv run mypy src
 uv build
 uv run agent-substrate doctor
 uv run agent-substrate evals run --offline
+packs/docforge/bootstrap.sh --verify-only
 ```
 
-### 13.3 Quality gates
+### 14.3 Quality gates
 
-- Zero failing tests, lint, formatting, or type checks.
-- Negative fixtures fail for the intended reason.
-- Wheel and source distribution install in a clean environment.
-- MCP starts and lists the expected public tools only.
-- No secret-shaped fixture reaches published artifacts.
-- Cancellation and timeout prevent late commits.
-- Repeating an idempotent mutation produces no duplicate side effect.
-- Every public tool has schema, policy, unit, integration, and failure-path coverage.
-- Every documentation claim names its verifying test or command.
+Zero failing tests/lint/format/type checks; negative fixtures fail for the intended reason; wheel and sdist install clean; MCP lists exactly the ten public tools; no secret-shaped fixture reaches published artifacts; cancellation and timeout prevent late commits; idempotent replay produces no duplicate side effect; every public tool has schema, policy, unit, integration, and failure-path coverage; every documentation claim names its verifying test or command.
 
-## 14. Capability completeness and traceability
+## 15. Capability model and milestones
 
-The architecture accommodating a capability is not sufficient. Version 0.1.0 must ship a generated, test-backed capability catalog spanning all 15 deterministic-work categories. Every promised capability must be reachable through an application service and, where useful to an external orchestrator, through CLI or MCP.
+### 15.1 Sixteen categories
 
-### 14.1 Fifteen-category v1 coverage matrix
+The fifteen v1 categories (workflow/state, model lifecycle, permissions/isolation, repository inspection, mechanical transforms, build/test/validation, ingestion/context, tool execution, security/policy, accounting, handoffs, artifacts, cache *(deferred)*, observability, acceptance/escalation) plus **CAP-16: Document production**, delivered by DocForge.
 
-| ID | Category | v1 commitment | Primary modules | Delivery phase | Required evidence |
-| --- | --- | --- | --- | --- | --- |
-| `CAP-01` | Workflow and state management | Full | `core/`, `application/`, `persistence/` | 1–2 | State/property tests, crash recovery, cancellation, lease and idempotency proofs |
-| `CAP-02` | Model selection and lifecycle | Full | `model_runtime/`, `configuration/` | 6 | Fit decision, launch/health/drain/stop evidence, leak and late-completion tests |
-| `CAP-03` | Agent permissions and isolation | Full | `policy/`, `workspace/`, `local_agents/` | 4, 7 | Scope-denial tests, path/symlink attacks, command and environment enforcement |
-| `CAP-04` | Repository inspection | Full | `workspace/`, `executors/repository.py` | 3 | Golden repository map, Git status/diff, symbol/import/dependency inventory fixtures |
-| `CAP-05` | Mechanical source transformations | Full, bounded adapters | `executors/transforms/`, `verification/` | 3A | Format/import/codemod/rename fixtures, dry-run diffs, behavior-preservation gates |
-| `CAP-06` | Build, test and validation | Full | `executors/testing.py`, `executors/build.py`, `verification/` | 3 | Command/exit evidence, test selection, timeout, output cap, package install proof |
-| `CAP-07` | Data ingestion and context preparation | Full for declared formats | `executors/ingestion/`, `local_agents/context_builder.py` | 3B | Format fixtures, stable chunks/locators, dedupe, redaction, token-budget tests |
-| `CAP-08` | Tool execution | Full | `executors/`, `policy/`, `application/` | 3–5 | Schema, allowlist, idempotency, timeout, retry, output and audit tests |
-| `CAP-09` | Security and policy enforcement | Full | `policy/`, `hooks/`, `artifacts/` | 4, 8 | Threat-model suite, mutation tests, secret sweeps, fail-closed boundary proofs |
-| `CAP-10` | Cost and resource accounting | Full | `core/accounting.py`, `observability/resources.py`, `persistence/` | 4A | Reservation/commit/release, ceiling, token, time, disk and memory ledgers |
-| `CAP-11` | Handoff construction | Full | `handoffs/`, `contracts/`, `artifacts/` | 7 | Schema validation, factual metadata provenance, bounded excerpts, escalation tests |
-| `CAP-12` | Artifact and delivery management | Full | `artifacts/`, `persistence/` | 2 | Atomic-write, checksum, manifest, integrity, quarantine and retention tests |
-| `CAP-13` | Cache and incremental execution | Full | `persistence/cache.py`, `core/invalidation.py` | 2A | Fingerprint, hit equivalence, invalidation, descendant propagation and corruption tests |
-| `CAP-14` | Observability and operations | Full | `observability/`, `interfaces/` | Cross-cutting; sealed in 9 | Event/trace completeness, metric definitions, health, retention and stuck-worker tests |
-| `CAP-15` | Acceptance and escalation mechanics | Full | `verification/acceptance.py`, `contracts/`, `application/` | 1, 7 | Machine/frontier gate separation, escalation routing, rejection and finalization tests |
+For v0.1.0, coverage is recorded in a hand-maintained `docs/CAPABILITIES.md`: stable ID, category, status (`implemented | verified | deferred | unsupported`), service, CLI/MCP path, permission profile, side-effect class, and test references per capability. IDs never change meaning after release; renames use aliases. `implemented` without tests cannot be promoted to `verified`; only `verified` capabilities are advertised by default; deferred/unsupported remain queryable for honest discovery. The generated catalog, per-category TOML manifests, and CI symbol validation are deferred post-v1 — the table's honesty is enforced by review, its cheapness by being one file.
 
-“Full” means full coverage of the declared v1 capability manifest, not every operation that could ever exist in that category. Unsupported operations must be visible as `unsupported`, never silently approximated.
+Interface parity applies to externally useful verified capabilities: Python service invocation mandatory; CLI JSON mandatory unless internal-only; MCP exposure where an orchestrator benefits; identical domain results and normalized errors across interfaces, proven by parity tests.
 
-### 14.2 Capability manifest
+### 15.2 Milestone 1 — Walking skeleton and kill criteria
 
-Create `config/capabilities/` containing one versioned TOML document per category or a generated equivalent. Each leaf capability has a stable ID such as:
+**Goal:** one real workload end to end, and the hypothesis tested, before heavy investment.
 
-```text
-repo.inventory.files
-repo.git.diff_summary
-source.transform.format
-source.transform.import_sort
-verify.tests.run
-ingest.pdf.extract_pages
-policy.path.authorize
-accounting.resource.reserve
-cache.entry.invalidate_descendants
-handoff.validate
-acceptance.evaluate
-```
+**Phase 0 — Foundation.** Project metadata, Apache-2.0, README, AGENTS.md, SECURITY/CONTRIBUTING, package skeleton, import-boundary test, locked env, CI (tests, Ruff, mypy, build, clean install), ADR template, implementation log. *Exit:* empty package installs from wheel; CLI prints version and doctor skeleton; CI green on first commit.
 
-Every capability record declares:
+**Phase 1 — Contracts and pure lifecycle.** All v1 contracts + generated JSON Schemas; run/task state machines, transition guards, cancellation, retry policy, leases, idempotency; property tests for illegal transitions and duplicate operations; packet templates and `packet scaffold`. *Exit:* contracts round-trip losslessly; invalid paths/commands/enums/transitions fail closed; state core imports no adapter package; scaffolded packets validate.
 
-```toml
-schema_version = "1.0"
-id = "verify.tests.run"
-category = "CAP-06"
-status = "implemented" # implemented | verified | deferred | unsupported
-service = "verification.run_tests"
-cli = "agent-substrate verify tests"
-mcp_tool = "run_verified_operation"
-operation = "tests.run"
-side_effect = "process"
-idempotency = "read_effect"
-default_permission = "verification-only"
-evidence_types = ["command", "test-report"]
-timeout_required = true
-tests = [
-  "tests/unit/verification/test_run_tests.py",
-  "tests/integration/verification/test_run_tests.py",
-]
-```
+**Phase 2 — Minimal persistence and artifacts.** SQLite migrations and repositories; structured event store; content-addressed artifact store with atomic writes, manifests, checksums; crash/recovery and corruption/quarantine tests; cross-process writer test. *Exit:* interrupted operations resume to a valid state; corrupted artifacts rejected; replayed idempotency keys return the original result.
 
-Rules:
+**Phase 3 — Generic executors + DocForge v0.** Repository inventory, Git diff/status, filesystem, structured subprocess, test/lint/build executors with output caps, timeouts, process-tree cleanup, structured evidence; CLI per executor. DocForge port: bootstrap, `identity.json`, both pipelines in current module form, `environment.py`, tail-lint, build runner, soffice wrapper, rasterizer; pack wrapped as verified operations under `render-only`. *Exit:* no executor requires an LLM; argv-only by default; forbidden paths/commands and output overflow demonstrably contained; **the dummy dossier runs packet → lint → build → convert → rasterize → verify → handoff end to end through the CLI.**
 
-- Capability IDs never change meaning after release.
-- Renamed capabilities use aliases and deprecation metadata.
-- `implemented` without tests cannot be promoted to `verified`.
-- Only `verified` capabilities appear in the default MCP-advertised catalog.
-- Deferred and unsupported capabilities remain queryable for honest discovery.
-- CI validates every path, service symbol, CLI reference, MCP operation, permission profile, evidence type, and test named by the manifest.
+**Spike S1 — Economics replay (manual, week 1–2, parallel).** Replay 3–5 representative Universal Orchestrator tasks by hand: frontier-only vs. sketched-delegation token counts. Crude is fine; the output is a number and a memo.
 
-### 14.3 Generated capability catalog
+**Spike S2 — Local-model bake-off.** Run the candidate roster (10.2) against fixture tasks for bounded-patch discipline and structured-output compliance under the escalation protocol.
 
-Provide:
+**Kill criteria (assessed at M1 exit, thresholds set in the S1 memo):** if S1 shows projected frontier-token savings below threshold, or S2 shows no candidate model reaches usable structured-output compliance, **stop before M2's model-runtime investment** — the substrate + DocForge remains independently valuable and the project re-scopes to deterministic-only.
 
-```bash
-agent-substrate capabilities list
-agent-substrate capabilities show <capability-id>
-agent-substrate capabilities verify
-agent-substrate capabilities export --format json
-```
+### 15.3 Milestone 2 — Delegation hardening
 
-Expose a read-only MCP operation through `inspect_workspace` or a dedicated resource:
+**Phase 4 — Policy and workspace isolation.** Policy compiler, permission profiles, worktree/temp workspace lifecycle, path/command/environment/resource controls, pre/post enforcement, audit records, threat model with Tier classification, adversarial tests. *Exit:* inspect-only cannot mutate; test-author cannot edit production paths; secret fixtures never enter model context or published artifacts; symlink/traversal attacks fail; threat-model claims match Tier reality.
 
-```text
-resource://agent-substrate/capabilities/v1
-```
+**Phase 5 — Accounting.** `ResourceLedger` (wall/CPU time, peak RSS, disk, process count, output bytes, session occupancy), `TokenLedger` (prompt/completion/cached/reasoning/estimated), optional `CostLedger` with versioned rate tables. Reserve-with-ceiling before operation; reject before side effects if reservation cannot fit; commit measured actuals; release on failure/cancel/expiry; fence late commits; decimal-safe arithmetic; never invent monetary values without a configured rate. *Exit:* concurrent reservations cannot exceed ceilings; failures/retries/cancellation/timeouts/late completion account exactly once; local vs. remote usage distinguishable.
 
-The generated catalog includes:
+**Phase 6 — Local model runtime.** Registry, profiles, fit planner, detached host supervision per ADR-008, backend adapters, health/drain/stop, resource telemetry; fake backend simulating slow start, malformed output, timeout, crash, ignored cancellation; operator-only smoke commands. *Exit:* one large profile resident under default policy; switching profiles terminates the prior process with evidence; a hung backend cannot keep a valid completion lease; a model host survives MCP client-session end and is adoptable; CI requires no model download.
 
-- Category and capability ID.
-- Version and status.
-- Description and non-goals.
-- Input/output schema references.
-- Side-effect classification.
-- Required permission profile.
-- Idempotency semantics.
-- Timeout and resource behavior.
-- Evidence emitted.
-- CLI/MCP/Python access path.
-- Test and documentation references.
+**Phase 7 — Agent runner and handoffs.** Prompt renderer, bounded context builder, tool grants, execution loop, completion guard, deterministic acceptance gates, handoff builder/validator; the six workflows; fixture agents for success, escalation, policy violation, malformed tool call, timeout, late completion. *Exit:* agents cannot widen scope or alter acceptance criteria; handoffs distinguish completed/accepted/rejected/escalation; all factual handoff metadata comes from system evidence, not narration.
 
-### 14.4 Mechanical source transformations (`CAP-05`)
+**Phase 8 — MCP surface and parity.** Stable CLI JSON mode; MCP stdio server with the ten tools; artifact-resource reads with bounded excerpts; per-tool approval metadata and timeouts; protocol tests and golden schemas. *Exit:* CLI and MCP produce equivalent domain results; MCP never returns unbounded output; public inventory matches the documented allowlist exactly.
 
-Add `src/agent_substrate/executors/transforms/` with a common protocol:
+**Phase 9 — DocForge completion.** Remaining linters (glyph coverage, palette audit, anachronism, register tags, length estimator), post-build verification (page anomaly, page report, normalized hashing), the manifest renderer and markdown-table normalizer, linters registered as deterministic acceptance evaluators. *Exit:* all pack exit gates (12.7) pass; a full dossier build is accepted purely by deterministic gates.
 
-- `plan()` returns the proposed affected paths and tool invocation without mutation.
-- `check()` establishes whether transformation is applicable.
-- `apply()` runs only after policy approval.
-- `verify()` confirms formatting, syntax, and declared behavior gates.
-- `rollback()` removes an uncommitted failed transformation through the isolated workspace, never destructive Git reset.
+### 15.4 Milestone 3 — Ecosystem and economics
 
-Required v1 adapters:
+**Phase 10 — Codex plugin.** Installable manifest, local marketplace dev entry, MCP wiring, four skills, both hooks, install/enable/approve/restart/troubleshoot docs. *Exit:* fresh Codex install can add the plugin and invoke read-only tools; mutation tools respect approvals; hooks block a deliberately out-of-scope packet; generic MCP clients fully supported without the plugin.
 
-- Formatter invocation using project-discovered configuration.
-- Import sorter invocation.
-- Lint autofix invocation with diff bounds.
-- Language-server or tool-backed symbol rename where the project provides a supported command.
-- Generic codemod command configured by argv and allowed paths.
-- Generated-code refresh command configured by the repository.
-- Version/config substitution with exact-match guards.
+**Phase 11 — Ingestion breadth and minimal transforms.** Adapters for PDF (text by page), DOCX (paragraphs/headings/tables/cells), XLSX (sheets/ranges/formulas/values), PPTX (slide/shape/notes), safe ZIP/TAR inventory with allowlisted extraction; stable hashes, locators, deterministic chunking, dedupe, rule-based redaction, token estimates, explicit truncation reports; DocForge extractors (`transforms/extractors.py`) ride on these adapters. Transforms: formatter invocation and import sorting only, with plan/check/apply/verify/rollback protocol, dry-run diff prediction, and ceilings; remaining adapters stay deferred and report `unsupported`. *Exit:* repeated ingestion yields identical deterministic outputs; unsafe archives/oversize inputs/secret leakage fail closed; missing parser dependencies degrade honestly; predicted and actual transform paths agree; failed verification leaves the checkout unchanged.
 
-Do not build a universal AST engine in v1. Dedicated adapters wrap established project tools and prove the resulting diff. Unsupported languages report `unsupported`.
+**Phase 12 — Observability sealing and replay evals.** Complete event/trace surface (IDs, transitions, policy references, capability/tool IDs, sessions, resource/token/cost deltas, artifact refs, normalized error classes); structured JSON logs; SQLite event query/export; health/readiness; stuck-worker and orphan detection with a controllable clock; retention rules; per-run trace export; documented metric definitions. Formal replay: curated UO cases, frontier-only baseline capture, delegated capture, and a **published economics report** — final diff quality, severity-weighted defects, frontier/local tokens, latency, retries, human findings, reproducible methodology. The report is a release artifact, not a statistical gate. *Exit:* every run reconstructs from structured events and passes trace-completeness validation; token measurement is reproducible; claimed savings are measured, never estimated.
 
-Acceptance:
-
-- Dry run and apply produce the same predicted file set.
-- No adapter mutates outside its write grant.
-- Generated diffs remain under configured file/line ceilings.
-- Syntax/build/test gates run after mutation.
-- Failure leaves the isolated workspace inspectable and the source checkout unchanged.
-
-### 14.5 Data ingestion and context preparation (`CAP-07`)
-
-Add explicit format adapters and stable output contracts. Required v1 inputs:
-
-- Plain text and Markdown.
-- Source code with file and line locators.
-- JSON, JSONL, YAML, TOML, and CSV.
-- PDF text by page when a supported parser is installed.
-- DOCX paragraphs, headings, tables, and cells.
-- XLSX sheets, ranges, formulas, and displayed values.
-- PPTX slide, shape, and notes text.
-- Safe ZIP/TAR inventory and allowlisted extraction.
-
-Required deterministic operations:
-
-- MIME/type detection.
-- Size and archive limits.
-- Encoding normalization.
-- Stable content hashes.
-- Format-aware locators.
-- Stable rule-based chunking.
-- Exact duplicate removal.
-- Rule-based secret classification/redaction.
-- Token estimates using the configured tokenizer.
-- Explicit context-budget truncation.
-- Artifact persistence for extracted content and indexes.
-
-Semantic ranking, OCR interpretation, and entailment are model-assisted and must be labeled as such. Deterministic lexical/BM25 ranking may be added as a verified capability.
-
-Acceptance:
-
-- Repeated extraction produces identical IDs, hashes, chunks, and locators.
-- Unsafe archives and oversized inputs fail closed.
-- Secrets do not appear in model-ready context artifacts.
-- Truncation records exactly what was excluded and why.
-
-### 14.6 Cost and resource accounting (`CAP-10`)
-
-Add distinct ledgers:
-
-- `ResourceLedger`: wall time, CPU time, peak RSS, disk bytes, process count, output bytes, and model-session occupancy.
-- `TokenLedger`: prompt, completion, cached, reasoning where supplied, and tokenizer-estimated counts.
-- `CostLedger`: optional configurable monetary rates for remote providers; local execution may record zero monetary cost while preserving resource use.
-
-Required semantics:
-
-- Reserve before an operation with a hard ceiling.
-- Reject before side effects if the reservation cannot fit.
-- Commit actual measured usage after successful completion.
-- Release reservation on failure, cancellation, or expired lease.
-- Fence late commits.
-- Reconcile estimates and actuals with explicit warning thresholds.
-- Persist pricing/rate-table version with every calculated cost.
-- Never infer a monetary claim when no configured rate exists.
-
-Acceptance:
-
-- Two concurrent reservations cannot jointly exceed the ceiling.
-- Retries are accounted as separate attempts.
-- Cancellation releases reservations exactly once.
-- Local and remote usage remain distinguishable.
-- Ledger arithmetic uses decimal-safe representations and property tests.
-
-### 14.7 Cache and incremental execution (`CAP-13`)
-
-Define a versioned cache fingerprint containing:
-
-- Input content hashes.
-- Work-packet and acceptance-criteria hashes.
-- Effective policy hash.
-- Tool and runtime versions.
-- Model/profile/quantization/template fingerprint when model-sensitive.
-- Dependency output hashes.
-- Output schema version.
-
-Required semantics:
-
-- `completed` and `cached` have a shared success predicate where appropriate.
-- Cache hit returns equivalent evidence and provenance to fresh execution.
-- Changed dependency output invalidates descendants.
-- Changed policy invalidates security-sensitive entries.
-- Changed tool/model/schema invalidates affected entries.
-- Corrupt entries are quarantined, not repaired in place.
-- Every reuse and invalidation records a reason.
-- Size/age policy supports deterministic LRU eviction.
-
-Acceptance:
-
-- Identical runs produce equivalent accepted outputs.
-- Targeted changes reuse unaffected branches only.
-- Corruption cannot become a successful hit.
-- Cached results cannot bypass current acceptance or policy checks.
-
-### 14.8 Observability and operations (`CAP-14`)
-
-Treat observability as a required cross-cutting feature, not optional logging.
-
-Every operation emits:
-
-- Run, task, attempt, parent, and trace IDs.
-- Start/end timestamps and duration.
-- Lifecycle transitions.
-- Policy decision references.
-- Capability and tool IDs.
-- Model session/profile where applicable.
-- Resource, token, and cost deltas.
-- Artifact references.
-- Outcome and normalized error class.
-
-Required operational capabilities:
-
-- Structured JSON log output.
-- SQLite event query and export.
-- Health and readiness checks.
-- Queue, active lease, process, memory, and model-session status.
-- Stuck worker and orphan process detection.
-- Configured log/artifact retention and cleanup.
-- Per-run trace export.
-- Metric definitions documented with units and calculation inputs.
-
-Acceptance:
-
-- A run can be reconstructed from events without reading narrative logs.
-- Missing mandatory events fail trace-completeness validation.
-- Secrets are redacted before event persistence.
-- Retention never deletes artifacts referenced by an unexpired manifest.
-- Stuck-worker detection is tested with a controllable clock.
-
-### 14.9 Acceptance and escalation mechanics (`CAP-15`)
-
-Every `AcceptanceCriterion` declares one of:
-
-- `deterministic`: evaluated entirely by a registered verifier.
-- `model_assisted`: model proposes a result, deterministic code validates its structure/evidence.
-- `frontier_review_required`: no automatic acceptance is allowed.
-
-Every escalation declares:
-
-- Trigger predicate.
-- Severity.
-- Owning role: operator, frontier orchestrator, security reviewer, or release reviewer.
-- Evidence bundle requirements.
-- Whether execution pauses, degrades, or terminates.
-- Permitted resume action.
-
-The system must escalate when:
-
-- Requirements or interface meaning are ambiguous.
-- A local agent requests broader paths, tools, network, or budget.
-- More subsystems are implicated than allowed by the packet.
-- Tests contradict acceptance criteria.
-- Security or secret findings exceed threshold.
-- A configured model repeatedly produces malformed output.
-- Verification fails after the permitted repair count.
-- An artifact or cache entry is corrupt.
-- A critical capability lacks verified evidence.
-
-No local model can mark `frontier_review_required` criteria accepted.
-
-### 14.10 Capability parity requirements
-
-For every externally useful verified capability:
-
-- Python application-service invocation is mandatory.
-- CLI JSON input/output is mandatory unless the operation is internal-only.
-- MCP exposure is mandatory when an orchestrator benefits from invoking it directly; otherwise the high-level MCP workflow names the internal capability in evidence.
-- All interfaces return the same domain result and normalized error classification.
-- Parity tests compare serialized results from Python, CLI, and MCP.
-
-### 14.11 Capability release gate
-
-Version 0.1.0 cannot be released until:
-
-```text
-all declared v1 capabilities have stable IDs
-all stable IDs resolve to real implementation services
-all implemented capabilities have permission and side-effect metadata
-all verified capabilities have success and failure tests
-all mutating capabilities have policy, timeout, and idempotency tests
-all externally useful capabilities have interface parity evidence
-all capability artifacts and evidence types validate against schemas
-all deferred and unsupported capabilities are visible and documented
-the generated catalog matches the committed manifest
-```
-
-CI command:
-
-```bash
-uv run agent-substrate capabilities verify --require-v1-complete
-```
-
-The release report publishes coverage by category, capability status, interfaces, and test evidence. The phrase “all 15 categories are on tap” may be used only when this gate passes.
-
-## 15. Delivery phases
-
-Each phase begins with failing tests where behavior is being introduced, ends with a full gate, updates documentation, and lands as one reviewable commit.
-
-### Phase 0 — Repository foundation
-
-Deliver:
-
-- Project metadata, Apache-2.0 license, README, AGENTS.md, contribution and security policy.
-- Python package skeleton and import-boundary test.
-- Locked development environment.
-- CI for Python 3.12, tests, Ruff, mypy, package build, and clean install.
-- ADR template and implementation log.
-
-Exit gate:
-
-- Empty package installs from wheel.
-- CLI prints version and doctor skeleton.
-- CI is green on the initial commit.
-
-### Phase 1 — Contracts and pure lifecycle
-
-Deliver:
-
-- All v1 domain contracts and generated JSON Schemas.
-- Run/task state machines, transition guards, cancellation, retry policy, leases, and idempotency semantics.
-- Property tests for illegal transitions and duplicate operations.
-
-Exit gate:
-
-- Contracts round-trip without information loss.
-- Invalid paths, commands, enum values, and transitions fail closed.
-- State core imports no adapter package.
-
-### Phase 2 — Persistence and artifacts
-
-Deliver:
-
-- SQLite migrations and repositories.
-- Structured event store.
-- Content-addressed artifact store, atomic writes, manifests, and checksums.
-- Crash/recovery and corruption/quarantine tests.
-
-Exit gate:
-
-- Interrupted operations resume to a valid state.
-- Corrupted artifacts are rejected.
-- Replayed idempotency keys return the original result.
-
-### Phase 2A — Cache and incremental execution
-
-Deliver:
-
-- Versioned cache fingerprints covering inputs, contracts, policy, tools, models, dependencies, and output schemas.
-- Cache lookup, successful-hit equivalence, corruption quarantine, LRU retention, and explicit reuse/invalidation reasons.
-- Dependency-descendant invalidation and unaffected-branch reuse.
-- Cache provenance preserved in handoffs, artifacts, and acceptance results.
-
-Exit gate:
-
-- Identical fresh and cached runs are behaviorally equivalent.
-- Changed inputs, policies, tools, models, dependencies, and schemas invalidate only affected entries.
-- Corrupt entries cannot become successful hits.
-- Current policy and acceptance checks still run against cached results.
-
-### Phase 3 — Deterministic executors
-
-Deliver:
-
-- Repository inventory, Git diff/status, filesystem, structured subprocess, test/lint/build, package, security scan, and artifact executors.
-- Output caps, timeouts, process-tree cleanup, and structured evidence.
-- CLI commands for each executor through application services.
-
-Exit gate:
-
-- No executor requires an LLM.
-- Commands use argv arrays by default.
-- Forbidden paths, commands, and output overflow are demonstrably contained.
-
-### Phase 3A — Mechanical source transformations
-
-Deliver:
-
-- Transformation protocol with plan, check, apply, verify, and bounded rollback behavior.
-- Adapters for repository-configured formatting, import sorting, lint autofix, symbol rename, codemods, generated-code refresh, and exact guarded substitutions.
-- Dry-run diff prediction, path/diff ceilings, and post-transformation verification.
-- Capability records and honest unsupported-language behavior.
-
-Exit gate:
-
-- Predicted and actual affected paths agree.
-- Transformations cannot escape write grants.
-- Failed verification leaves the source checkout unchanged and the isolated workspace inspectable.
-- Every supported adapter has success, no-op, malformed input, timeout, and out-of-scope tests.
-
-### Phase 3B — Data ingestion and context preparation
-
-Deliver:
-
-- Declared adapters for text, Markdown, source, structured data, PDF, DOCX, XLSX, PPTX, and safe archives.
-- Stable hashes, locators, chunk IDs, deterministic chunking, duplicate removal, secret redaction, token estimates, and explicit truncation reports.
-- Extracted-content and index artifacts.
-- Optional verified lexical/BM25 retrieval capability; semantic operations remain labeled model-assisted.
-
-Exit gate:
-
-- Repeated ingestion yields identical deterministic outputs.
-- Unsupported/missing parser dependencies degrade honestly.
-- Unsafe archives, traversal, oversize inputs, and secret leakage fail closed.
-- Context-budget exclusions are persisted and explainable.
-
-### Phase 4 — Policy and workspace isolation
-
-Deliver:
-
-- Policy compiler and permission profiles.
-- Worktree/temporary workspace lifecycle.
-- Path, command, environment, network, and resource controls.
-- Pre/post execution enforcement and audit records.
-- Threat model and adversarial tests.
-
-Exit gate:
-
-- Inspect-only cannot mutate.
-- Test-author cannot edit production paths.
-- Secret fixtures never enter model context or published artifacts.
-- Symlink and traversal attacks fail.
-
-### Phase 4A — Cost and resource accounting
-
-Deliver:
-
-- Resource, token, and optional monetary cost ledgers.
-- Thread-safe pre-operation reservations, ceilings, actual commits, releases, reconciliation, and rate-table versioning.
-- Per-run, task, attempt, model-session, and capability accounting.
-- Late-commit fencing and decimal-safe monetary arithmetic.
-
-Exit gate:
-
-- Concurrent reservations cannot exceed configured ceilings.
-- Failures, retries, cancellation, timeout, and late completion account exactly once.
-- Unknown rates never produce invented monetary values.
-- Every accepted handoff identifies its measured resource and token usage.
-
-### Phase 5 — CLI and MCP surface
-
-Deliver:
-
-- Stable CLI JSON mode.
-- MCP stdio server with the ten public tools.
-- Artifact-resource reading with bounded excerpts.
-- Per-tool approval metadata and timeouts.
-- Protocol tests and golden schemas.
-
-Exit gate:
-
-- CLI and MCP produce equivalent domain results.
-- MCP never returns unbounded output.
-- Public tool inventory matches the documented allowlist exactly.
-
-### Phase 6 — Local model manager
-
-Deliver:
-
-- Model registry, profiles, fit planner, supervisor, backend interfaces, health checks, drain/stop, and resource telemetry.
-- Fake backend capable of simulating slow start, malformed output, timeout, crash, and ignored cancellation.
-- Operator-only backend smoke commands.
-
-Exit gate:
-
-- Only one large profile is resident under default policy.
-- Switching profiles terminates the prior process and records evidence.
-- A hung backend cannot keep a valid completion lease.
-- CI requires no model download.
-
-### Phase 7 — Local-agent runner and handoffs
-
-Deliver:
-
-- Prompt renderer, bounded context builder, tool grants, execution loop, completion guard, deterministic acceptance gates, handoff builder, and handoff validator.
-- Workflows for inspect, regression-first, bounded patch, independent review, docs-only, and verification-only work.
-- Fixture agents covering success, escalation, policy violation, malformed tool call, timeout, and late completion.
-
-Exit gate:
-
-- Agents cannot widen scope or alter acceptance criteria.
-- Handoffs distinguish completed, accepted, rejected, and escalation states.
-- All factual handoff metadata comes from system evidence, not model narration.
-
-### Phase 8 — Codex plugin, skills, and hooks
-
-Deliver:
-
-- Installable plugin manifest and local marketplace development entry.
-- MCP server wiring.
-- Four concise skills.
-- Pre-tool and post-tool hooks.
-- Installation, enablement, approval, restart, and troubleshooting documentation.
-
-Exit gate:
-
-- A fresh Codex installation can install the plugin and invoke read-only tools.
-- Mutation tools respect approval configuration.
-- Hooks block a deliberately out-of-scope packet.
-- Generic MCP clients remain fully supported without the plugin.
-
-### Phase 9 — Historical replay and token evaluation
-
-Deliver:
-
-- Curated replay cases from Universal Orchestrator: reconnaissance, tests, provider fixtures, security scans, cost ledger, concurrency harness, docs, and package validation.
-- Frontier-only baseline capture.
-- Delegated workflow capture.
-- Comparison report for final diff quality, defects, frontier tokens, local tokens, latency, retries, and human findings.
-- Completed structured observability surface: events, traces, metrics, health/readiness, stuck-worker detection, retention, and run reconstruction.
-- Generated 15-category capability catalog and interface-parity report.
-
-Exit gate:
-
-- No accepted delegated result has more severity-weighted defects than baseline.
-- Token measurement is reproducible and methodology is documented.
-- Any claimed savings are measured, not estimated.
-- Every run reconstructs from structured events and passes trace-completeness validation.
-- `capabilities verify --require-v1-complete` passes for all declared v1 capabilities.
-
-### Phase 10 — Release hardening
-
-Deliver:
-
-- Version `0.1.0` package and release notes.
-- Fresh-machine installation test.
-- Backup/restore and migration documentation.
-- Operations runbook and incident procedures.
-- Complete review disposition ledger.
-
-Exit gate:
-
-- No unresolved P0/P1 finding.
-- Clean install, upgrade, run, cancellation, recovery, and uninstall paths pass.
-- Repository is clean and all release artifacts are checksummed.
+**Phase 13 — Release hardening.** `0.1.0` package and notes; fresh-machine install test; backup/restore and migration docs; operations runbook and incident procedures; review disposition ledger; `docs/CAPABILITIES.md` finalized. *Exit:* no unresolved P0/P1; clean install/upgrade/run/cancel/recover/uninstall paths pass; repository clean; release artifacts checksummed.
 
 ## 16. Commit strategy
 
-Recommended commits:
+One reviewable commit per phase (schema and migration changes independently reviewable, never folded into feature commits):
 
 1. `Initialize agent substrate repository`
-2. `Define versioned execution contracts`
-3. `Add durable lifecycle and idempotency core`
+2. `Define versioned execution contracts and packet templates`
+3. `Add durable lifecycle, leases, and idempotency core`
 4. `Add artifact store and SQLite persistence`
-5. `Add cache and incremental execution semantics`
-6. `Add deterministic repository and process executors`
-7. `Add bounded source transformation adapters`
-8. `Add deterministic ingestion and context preparation`
-9. `Enforce scoped execution policy`
-10. `Add cost and resource accounting`
-11. `Expose CLI and MCP interfaces`
-12. `Add supervised local model lifecycle`
-13. `Add bounded local agent execution`
-14. `Package Codex plugin and enforcement hooks`
-15. `Complete observability and capability catalog`
-16. `Add historical replay and token evals`
-17. `Harden and release agent substrate 0.1.0`
-
-Do not combine several phases into one giant commit. Schema and migration changes must be independently reviewable.
+5. `Add deterministic executors`
+6. `Port DocForge pack and wire verified operations`
+7. `Enforce scoped execution policy`
+8. `Add resource, token, and cost accounting`
+9. `Add supervised local model lifecycle`
+10. `Add bounded local agent execution and handoffs`
+11. `Expose CLI and MCP interfaces with parity tests`
+12. `Complete DocForge lint, verify, and manifest renderer`
+13. `Package Codex plugin and enforcement hooks`
+14. `Add ingestion adapters and bounded transforms`
+15. `Complete observability and replay evals`
+16. `Harden and release agent substrate 0.1.0`
 
 ## 17. Risk register
 
 | Risk | Consequence | Mitigation |
 | --- | --- | --- |
-| Tool surface becomes too granular | Prompt/schema token growth and selection errors | Keep ten public tools; move primitives behind application services |
-| MCP and CLI diverge | Inconsistent behavior and duplicated bugs | Both call identical application services; parity tests |
+| Core hypothesis fails late | Months of sunk infrastructure | Spikes S1/S2 with kill criteria at M1 exit |
+| Frontier model cannot author valid packets | Substrate unusable in practice | Per-workflow templates, `packet scaffold`, repair-hint validation, dispatch-accuracy eval |
+| `run_verified_operation` dispatch errors | Wrong operations invoked | Workflow-grouped operations; measured accuracy; split into workflow tools if threshold exceeded |
+| Tier 1 policy mistaken for containment | False security claims | Two-tier framing in ADR-004 and threat model; per-threat classification |
+| Model host lifetime coupled to MCP session | Residency lost, orphaned processes | ADR-008 detached hosts, pidfile + DB lease, adoption tests |
+| MCP and CLI diverge | Inconsistent behavior, duplicated bugs | Identical application services; parity tests |
 | Local agent rewrites requirements | Passing but incorrect implementation | Immutable acceptance criteria; scope enforcement; frontier acceptance |
-| Model process fails to unload | Memory pressure and subsequent launch failure | Process-level supervision, force kill, release verification, telemetry |
-| Raw logs reach frontier context | Token savings disappear | Artifact references, bounded excerpts, explicit on-demand reads |
-| Security enforcement exists only in prompts | Easy bypass | Enforce in policy, workspace, executor, and artifact boundaries |
-| Tests encode incomplete semantics | False confidence | Frontier-defined invariants, negative/mutation tests, independent review |
-| Model profiles age quickly | Stale routing | Versioned external profiles and bake-off evals; no core model names |
-| SQLite contention under concurrency | Lost progress or lock failures | WAL, busy timeout, short transactions, concurrency tests |
-| Plugin coupling limits other clients | Product lock-in | MCP/CLI/Python are primary; plugin is a thin adapter |
+| Raw logs reach frontier context | Token savings disappear | Artifact references, bounded excerpts, on-demand reads |
+| Tests encode incomplete semantics | False confidence | Frontier-defined invariants; negative and fault-injection tests; independent review |
+| Model profiles age quickly | Stale routing | Versioned external profiles; bake-off evals; no core model names |
+| SQLite contention across processes | Lost progress, lock failures | WAL, busy timeout, short transactions, lease fencing, cross-process tests |
+| Pack couples to substrate | Container consumer breaks | One-way dependency rule, CI-enforced standalone check |
+| Non-reproducible document builds | Verification gates flap | ReportLab invariant mode; normalized hashing; reproducibility tests |
+| Plugin coupling limits other clients | Lock-in | MCP/CLI/Python primary; plugin is a thin adapter |
+| Scope re-accretes above the cut line | v1 never ships | Section 2.2 changes require an ADR and a matching deferral |
 
-## 18. Definition of done for v1
+## 18. Definition of done for v0.1.0
 
-Version 0.1.0 is done only when:
+- A frontier model submits a versioned work packet through MCP, scaffolded from a workflow template.
+- Scope and policy are validated before any side effect; deterministic operations run without a model.
+- The correct local model profile can be started, health-checked, used, drained, and unloaded, and its host survives client-session churn.
+- A bounded local agent inspects or patches an isolated workspace without exceeding grants; tests and acceptance gates run automatically.
+- The system returns compact, schema-valid handoffs with verifiable artifact references; cancellation, timeout, crash, client retry, and late completion are safely handled.
+- **DocForge:** the dummy-dossier smoke and a full dossier build pass every pack exit gate; every encoded invariant has a violation-detecting test; the pack runs standalone in a Claude container and wrapped under the substrate.
+- Codex installs the plugin and respects per-tool approvals; a generic MCP client and the CLI achieve equivalent results.
+- The economics report is published with reproducible methodology; all claimed savings are measured.
+- `docs/CAPABILITIES.md` covers all 16 categories with stable IDs, honest statuses, and named tests; every documentation claim names its verifying test or command.
+- The threat model's prevented/detected/deferred classifications match implemented reality.
 
-- A frontier model can submit a versioned work packet through MCP.
-- The system validates scope and policy before any side effect.
-- Deterministic operations run without a model.
-- The correct local model profile can be started, health-checked, used, drained, and unloaded.
-- A bounded local agent can inspect or patch an isolated workspace without exceeding grants.
-- Tests and acceptance gates run automatically.
-- The system returns a compact, schema-valid handoff with verifiable artifact references.
-- Cancellation, timeout, crash, client retry, and late completion are safely handled.
-- Codex can install the plugin and use configured per-tool approvals.
-- A generic MCP client and the CLI achieve equivalent results.
-- Historical replay shows measured frontier-token reduction without a material quality regression.
-- All documentation claims are backed by tests, commands, or artifacts.
-- All 15 deterministic-work categories have declared v1 capability coverage.
-- Every declared v1 capability has a stable ID, implementation service, permission/side-effect metadata, evidence contract, and test references.
-- Mechanical transformations, ingestion/context preparation, resource/cost accounting, cache/incremental execution, and observability pass their dedicated exit gates.
-- The generated capability catalog matches committed manifests and distinguishes `verified`, `deferred`, and `unsupported` honestly.
-- `agent-substrate capabilities verify --require-v1-complete` passes through Python, CLI, and MCP parity tests.
+## 19. First actions
 
-## 19. First implementation action
-
-Begin with Phase 0 only. Establish the package, contracts namespace, test/typing/lint/build gates, CI, ADR template, and repository guidance before implementing any executor or model integration. The first behavioral implementation should then be the pure state machine and work-packet validation from Phase 1; everything else depends on those semantics.
+Week 1: Phase 0, plus Spike S1 run by hand in parallel — the S1 memo sets the kill thresholds before any code depends on them. First behavioral implementation: the pure state machine and work-packet validation from Phase 1. First pack work: port `framework.py` and `build.js` verbatim into `packs/docforge/` before improving anything — working code first, refactors second.
